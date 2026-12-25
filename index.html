@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הכסף שלי</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="theme-color" content="#ffc91f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הכסף שלי">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15182e);--ink:light-dark(#191b33,#f3f3fa);--soft:light-dark(#585b75,#b3b6cf);--line:light-dark(#dfe0ea,#343859);--field:light-dark(#f3f4fb,#202441);--sun:light-dark(#ffc91f,#f0b90f);--sunink:#191b33;--blue:light-dark(#2446dc,#8b9dff);--onblue:light-dark(#fff,#12152b);--pale:light-dark(#c5cefa,#3f4a86);--bad:light-dark(#b3203a,#ff9aa9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;font-weight:800;line-height:1.2}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:760px;margin:auto;padding-inline:18px}
+.soft{color:var(--soft)}bdi{white-space:nowrap}
+.main{background:var(--blue);color:var(--onblue);border-radius:14px;padding:12px 20px;font-weight:700;min-height:52px}
+.main:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{padding-top:env(safe-area-inset-top,0);background:var(--sun);color:var(--sunink)}
+#top .bar{display:flex;align-items:center;justify-content:space-between;padding-block:10px 0}
+#top .bar p{font-weight:700;font-size:18px}
+#upd{font-size:14px}#top .bar{min-height:54px}
+#hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:end;padding-block:10px 24px}
+#hero h1{font-size:clamp(42px,13vw,76px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+#hero .lbl{font-weight:500}
+#hero .goal{margin-top:18px;text-align:start;line-height:1.35;font-weight:500}
+#jar{width:100%;max-width:240px;justify-self:center;display:block}
+.demo{font-size:13px;padding-bottom:10px}
+</style>
+<header id="top"><div class="in">
+  <div class="bar"><p id="hello"></p><span id="upd"></span></div>
+  <section id="hero" hidden>
+    <div><p class="lbl" data-t="have"></p><h1 id="have"></h1><p id="goalBtn" class="goal"></p></div>
+    <svg id="jar" viewBox="0 0 200 224" role="img"></svg>
+  </section>
+  <p class="demo" id="demo" data-t="demo" hidden></p>
+</div></header>
+
+<style>
+#gate{padding-block:40px;display:grid;gap:14px;max-width:360px}
+#gate input{font-size:28px;letter-spacing:.3em;text-align:center;height:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg);width:100%}
+.err{color:var(--bad);font-weight:500}
+main{padding-block:24px 130px}
+main section{display:grid;gap:12px;margin-bottom:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+.strip{display:flex;gap:2px;height:46px}
+.strip i{background:var(--blue);min-width:3px}.strip i:first-child{border-start-start-radius:10px;border-end-start-radius:10px}.strip i:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}
+.row svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row .t{flex:1;line-height:1.3;overflow-wrap:anywhere}.row .t small{display:block;color:var(--soft);font-size:14px}
+.row b{font-weight:700}.row .plus{color:var(--blue)}
+.link{color:var(--blue);font-weight:700;text-align:start}
+</style>
+<form id="gate" class="in" hidden>
+  <h2 data-t="pinTitle"></h2>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-labelledby="gate">
+  <button class="main" data-t="open"></button><p class="err" id="pinErr" role="alert"></p>
+</form>
+<p id="wait" class="in" style="padding-block:40px" data-t="wait" hidden></p>
+
+<main id="app" class="in" hidden>
+  <div id="v-home">
+    <p class="err" id="noSav" data-t="noSav" hidden></p>
+    <section><h2 data-t="thisMonth"></h2><div class="two" id="mini"></div><div id="strip" class="strip"></div><p id="stripTxt" class="soft"></p></section>
+    <section><h2 data-t="recent"></h2><ul id="recent"></ul></section>
+  </div>
+<style>
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:210px}
+.bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:14px;color:var(--soft);height:100%}
+.bars i{width:100%;max-width:56px;background:var(--pale);border-radius:4px 4px 0 0;min-height:2px}
+.bars [aria-pressed=true]{color:var(--ink);font-weight:700}.bars [aria-pressed=true] i{background:var(--blue)}
+.tips li{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.cat summary{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;cursor:pointer;list-style:none}
+.cat summary::-webkit-details-marker{display:none}
+.cat .track{grid-column:1/-1;height:14px}.cat .track i{display:block;height:100%;background:var(--blue);border-start-end-radius:4px;border-end-end-radius:4px}
+.cat ul{padding-inline-start:16px}.cat .row{min-height:48px}
+</style>
+  <div id="v-stats" hidden>
+    <section><h2 id="mTitle"></h2><p class="soft" data-t="tapMonth"></p><div id="bars" class="bars"></div></section>
+    <section><div class="two"><div id="inBox"><span data-t="cameIn"></span><b id="mIn"></b></div><div><span data-t="wentOut"></span><b id="mOut"></b></div></div></section>
+    <section><h2 data-t="noticed"></h2><ul id="tips" class="tips"></ul></section>
+    <section><h2 data-t="byCat"></h2><div id="cats"></div></section>
+    <section id="placeBox"><h2 data-t="byPlace"></h2><ul id="places"></ul></section>
+  </div>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.chips [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+#list h3{font-size:16px;margin:22px 0 2px}
+</style>
+  <div id="v-log" hidden>
+    <div class="chips" id="filter"></div><div id="list"></div>
+  </div>
+</main>
+
+<style>
+nav{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav .in{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding-block:10px;align-items:center}
+nav button{font-weight:500;color:var(--soft)}nav [aria-current]{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px var(--sun)}
+</style>
+<nav id="nav" hidden><div class="in">
+  <button type="button" data-v="home" data-t="tHome"></button><button type="button" data-v="stats" data-t="tStats"></button><button type="button" data-v="log" data-t="tLog"></button>
+</div></nav>
+
+<script src="config.js"></script>
+<script>
+{
+const t = {hello:n=>'הכסף של '+n, have:'בחיסכון שלך', haveNet:'נשאר לך', demo:'תצוגה לדוגמה עם נתונים מומצאים.', pinTitle:'מה הקוד?', open:'פתיחה', wait:'טוען את הנתונים…', upd:d=>'מעודכן עד '+d,
+ noSav:'לא מצאתי את החיסכון בגיליון. צריך לבדוק את הלשונית App settings.', thisMonth:'החודש', recent:'הדברים האחרונים', seeAll:'לכל ההיסטוריה',
+ tapMonth:'לחיצה על חודש מציגה אותו. הגרף מראה כמה הוצאת.', cameIn:'נכנס לחיסכון', wentOut:'הוצאת', noticed:'מה רואים כאן', byCat:'לפי סוג', byPlace:'איפה קנית', times:n=>n===1?'פעם אחת':n===2?'פעמיים':n+' פעמים', tHome:'בית', tStats:'ניתוח', tLog:'היסטוריה',
+ noGoal:'עוד לא נבחרה מטרה לחיסכון', goalTo:(m,n)=>`חסרים עוד ${m} למטרה: ${n}`, goalDone:n=>`הגעת! יש מספיק למטרה: ${n}`, theGoal:'המטרה', jar:p=>`הצנצנת מלאה ב־${p}%`,
+ all:'הכול', ins:'חיסכון', outs:'כרטיס', deposit:'כסף שנכנס', withdraw:'כסף שיצא', noDate:'תנועות בחיסכון, מהחדש לישן', often:(p,n,m)=>`קנית הכי הרבה פעמים ב${p}: ${n} פעמים, ${m} ביחד.`, empty:'עדיין אין כאן כלום.', emptyMonth:'לא הוצאת כלום בחודש הזה.',
+ top:(c,p)=>`הכי הרבה הלך על ${c}: ${p}% ממה שהוצאת.`, more:(m,s)=>`הוצאת ${m} יותר מאשר ${s}.`, less:(m,s)=>`הוצאת ${m} פחות מאשר ${s}.`, same:s=>`הוצאת בדיוק כמו ${s}.`, sameTime:'עד אותו יום בחודש שעבר', prevMonth:'בחודש שלפניו',
+ big:(n,m)=>`הקנייה הכי גדולה: ${n}, ${m}.`, small:(k,m,l)=>`${k} קניות קטנות של עד ${l} הצטברו ל־${m}.`, pace:(n,g)=>`בקצב החיסכון של החודשים האחרונים תגיע למטרה (${g}) בעוד ${n===1?'כחודש':n===2?'כחודשיים':'כ־'+n+' חודשים'}.`,
+ e_pin:'הקוד לא נכון.', e_locked:'יותר מדי ניסיונות. אפשר לנסות שוב בעוד רבע שעה.', e_setup:'האפליקציה עוד לא הוגדרה. בגיליון: Money app ואז Set up.', e_net:'לא הצלחתי להתחבר. כדאי לבדוק את האינטרנט ולנסות שוב.'};
+const ICON = {אוכל:'<path d="M5 9h14l-1.5 12h-11zM8 9l1-6h6"/>','חטיפים ומתוקים':'<path d="M5 9h14l-1.5 12h-11zM8 9l1-6h6"/>',ארוחות:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 5-4 9h4"/>',מאפים:'<path d="M3 12a5 5 0 015-6h8a5 5 0 015 6l-2 6H5zM9 7l-1 5M15 7l1 5M12 6v6"/>',משחקים:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v4M5 12.500h4M15 12h.01M18 13.500h.01"/>',תחביבים:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.500 5h-5L8 10z"/>',בילויים:'<path d="M3 8h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 8v10"/>',מתנות:'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-6 0-5-5-2.500-4S12 7 12 7s0-3 2.500-4S18 7 12 7"/>',בגדים:'<path d="M8 3l-6 4 2 4 3-1v11h10V10l3 1 2-4-6-4a4 4 0 01-8 0z"/>',נסיעות:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M7 18v3M17 18v3M8 14.500h.01M16 14.500h.01"/>',אחר:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',מנויים:'<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',in:'<path d="M12 4v15M6 13l6 6 6-6"/>',out:'<path d="M12 20V5M6 11l6-6 6 6"/>'};
+const $ = i => document.getElementById(i);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const live = !!window.SHEET_URL;
+let pin = store.get('money-pin') || '', data = null, view = 'home', month = '', filter = 'all';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const r2 = n => Math.round(n * 100) / 100;
+const plain = n => { n = r2(n); return (n < 0 ? '-' : '') + data.currency + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); };
+const money = n => `<bdi dir="ltr">${esc(plain(n))}</bdi>`;
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON['אחר']}</svg>`;
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => iso(new Date());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const shift = (ym, n) => { const d = parse(ym); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+const mName = (ym, o) => parse(ym).toLocaleDateString('he-IL', o);
+const sum = a => r2(a.reduce((n, e) => n + e.amount, 0));
+const have = () => r2(data.savedTotal - (data.deduct ? sum(data.spending) : 0));
+const firstDated = () => data.savings.reduce((m, e) => e.date && (!m || e.date < m) ? e.date : m, '').slice(0, 7);
+const asOf = () => data.updated && data.updated < today() ? data.updated : today();
+const inMonth = (a, ym) => a.filter(e => e.date && e.date.slice(0, 7) === ym);
+
+/* Stand-in data, used only when the page is not running from the Google Sheet */
+const demo = (() => {
+  const now = today().slice(0, 7), day = +today().slice(8), sp = [], sv = [];
+  const buys = [[-5,4,'אוכל','גלידריה',14],[-5,12,'משחקים','חנות משחקים',89],[-5,21,'בילויים','קולנוע',42],[-4,3,'אוכל','פיצרייה',28],[-4,10,'מנויים','מנוי מוזיקה',20],[-4,15,'מתנות','חנות ספרים',60],[-3,6,'תחביבים','חנות ספורט',95],[-3,9,'אוכל','מכולת',12],[-3,10,'מנויים','מנוי מוזיקה',20],[-3,24,'נסיעות','אוטובוס',16],[-2,2,'אוכל','פלאפל',24],[-2,10,'מנויים','מנוי מוזיקה',20],[-2,14,'משחקים','חנות משחקים',35],[-2,20,'אוכל','מכולת',9],[-1,5,'בילויים','באולינג',55],[-1,10,'מנויים','מנוי מוזיקה',20],[-1,11,'אוכל','מכולת',18],[-1,18,'בגדים','חנות בגדים',49],[-1,22,'אוכל','מכולת',13],[0,1,'אוכל','מכולת',9],[0,3,'משחקים','חנות משחקים',35],[0,6,'אוכל','פיצרייה',28],[0,9,'אוכל','מכולת',15],[0,10,'מנויים','מנוי מוזיקה',20],[0,12,'תחביבים','חנות ספורט',32]];
+  buys.forEach(([m, d, category, place, amount]) => { if (m || d <= day) sp.push({date: shift(now, m) + '-' + String(d).padStart(2, '0'), amount, category, place, note:''}); });
+  [[-6,1,400,'חיסכון קודם'],[-5,1,100,'דמי כיס'],[-4,1,100,'דמי כיס'],[-4,20,250,'מתנת יום הולדת'],[-3,1,100,'דמי כיס'],[-2,1,100,'דמי כיס'],[-1,1,100,'דמי כיס'],[-1,16,50,'עזרה בגינה'],[0,1,100,'דמי כיס']].forEach(([m, d, amount, note]) => { if (m || d <= day) sv.push({date:null, amount, note}); });
+  const s = {name:'נועם', currency:'₪', deduct:false, updated:today(), savingsFound:true, goal:{name:'אופניים', amount:1800}, savings:sv, savedTotal:sum(sv), spending:sp};
+  return s;
+})();
+
+const call = async () => {
+  if (!live) return demo;
+  try {
+    const r = await fetch(window.SHEET_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({pin})});
+    return await r.json();
+  } catch (e) { return {error:'net'}; }
+};
+
+const texts = () => {
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+  $('pin').setAttribute('aria-label', t.pinTitle);
+  $('hello').textContent = data ? t.hello(data.name) : '';
+  $('upd').textContent = data && data.updated ? t.upd(mName(data.updated, {day:'numeric', month:'short'})) : '';
+};
+
+const drawJar = () => {
+  const h = have(), g = data.goal.amount, p = Math.max(0, Math.min(1, g ? h / g : data.savedTotal ? h / data.savedTotal : 0));
+  const n = p > 0 ? Math.max(1, Math.floor(p * 60)) : 0, tones = [['#f7f8fc','#a9adc2'],['#ffe9a3','#b87a00'],['#f7f8fc','#a9adc2'],['#f0a878','#9c4f22']];
+  let coins = '';
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / 5), k = i % 5, x = 42 + k * 29 + (row % 2 ? 0 : 3) + (i * 7 % 5) - 2, y = 203 - row * 13 - (k % 2) * 4, [a, b] = tones[(i * 3 + row) % 4];
+    coins += `<path d="M${x - 16} ${y - 5}v5a16 6 0 0 0 32 0v-5z" fill="${b}"/><ellipse cx="${x}" cy="${y - 5}" rx="16" ry="6" fill="${a}" stroke="${b}"/>`;
+  }
+  $('jar').innerHTML = `<ellipse cx="100" cy="215" rx="84" ry="7" fill="#c98f00" opacity=".5"/><path d="M40 28h120v10c18 6 24 16 24 34v122a20 20 0 0 1-20 20H36a20 20 0 0 1-20-20V72c0-18 6-28 24-34z" fill="#fff" opacity=".5"/>${coins}<path d="M40 28h120v10c18 6 24 16 24 34v122a20 20 0 0 1-20 20H36a20 20 0 0 1-20-20V72c0-18 6-28 24-34z" fill="none" stroke="#191b33" stroke-width="4"/><path d="M30 76v90" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><rect x="32" y="10" width="136" height="20" rx="6" fill="#2446dc" stroke="#191b33" stroke-width="4"/>`;
+  $('jar').setAttribute('aria-label', t.jar(Math.round(p * 100)));
+};
+
+const line = e => {
+  const inc = !e.category, plus = inc === e.amount > 0, when = e.date ? mName(e.date, {day:'numeric', month:'short'}) : '';
+  const title = e.place || e.note || (inc ? (e.amount > 0 ? t.deposit : t.withdraw) : e.category), sub = [inc ? '' : e.category, e.place ? e.note : '', when].filter(x => x && x !== title).join(', ');
+  return `<li class="row">${icon(inc ? (e.amount > 0 ? 'in' : 'out') : e.category)}<span class="t">${esc(title)}<small>${esc(sub)}</small></span><b class="${plus ? 'plus' : ''}"><bdi dir="ltr">${plus ? '+' : '-'}${esc(plain(Math.abs(e.amount)))}</bdi></b></li>`;
+};
+const newest = a => a.map((e, i) => [e, i]).sort((x, y) => (y[0].date || '').localeCompare(x[0].date || '') || y[1] - x[1]).map(x => x[0]);
+const group = (a, k) => { const m = new Map(); a.forEach(e => { const n = e[k]; if (n) m.set(n, [...(m.get(n) || []), e]); }); return [...m].map(([n, l]) => [n, sum(l), l]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]); };
+
+const drawHome = () => {
+  const h = have(), g = data.goal, now = today().slice(0, 7), list = inMonth(data.spending, now), cats = group(list, 'category');
+  document.querySelector('.lbl').textContent = data.deduct ? t.haveNet : t.have;
+  $('have').innerHTML = money(h);
+  const gn = g.name || t.theGoal;
+  $('goalBtn').textContent = !g.amount ? t.noGoal : h >= g.amount ? t.goalDone(gn) : t.goalTo('\u2066' + plain(g.amount - h) + '\u2069', gn);
+  drawJar();
+  $('noSav').hidden = data.savingsFound;
+  const dated = firstDated() && now >= firstDated();
+  $('mini').innerHTML = (dated ? `<div>${t.cameIn}<b>${money(sum(inMonth(data.savings, now).filter(e => e.amount > 0)))}</b></div>` : '') + `<div>${t.wentOut}<b>${money(sum(list))}</b></div>`;
+  $('strip').hidden = !cats.length;
+  $('strip').innerHTML = cats.map(([c, n]) => `<i style="flex:${n}" title="${esc(c + ' ' + plain(n))}"></i>`).join('');
+  $('stripTxt').innerHTML = cats.length ? cats.map(([c, n]) => `<span style="display:inline-block;margin-inline-end:16px">${esc(c)} <b>${money(n)}</b></span>`).join('') : t.emptyMonth;
+  const all = newest([...data.savings, ...data.spending]).slice(0, 5);
+  $('recent').innerHTML = all.length ? all.map(e => line(e)).join('') + `<li><button type="button" class="link" data-v="log">${t.seeAll}</button></li>` : `<li class="soft">${t.empty}</li>`;
+};
+
+const drawStats = () => {
+  const now = today().slice(0, 7), months = [-5,-4,-3,-2,-1,0].map(n => shift(now, n));
+  if (!months.includes(month)) month = now;
+  const totals = months.map(m => sum(inMonth(data.spending, m))), max = Math.max(...totals, 1);
+  $('mTitle').textContent = mName(month, {month:'long', year:'numeric'});
+  $('bars').innerHTML = months.map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === month}">${money(Math.round(totals[i]))}<i style="height:${Math.max(0, totals[i]) / max * 72}%"></i>${esc(mName(m, {month:'short'}))}</button>`).join('');
+  const list = inMonth(data.spending, month), out = sum(list), cats = group(list, 'category'), places = group(list, 'place'), tips = [];
+  $('inBox').hidden = !firstDated() || month < firstDated();
+  $('mIn').innerHTML = money(sum(inMonth(data.savings, month).filter(e => e.amount > 0))); $('mOut').innerHTML = money(out);
+  if (list.length) {
+    if (cats.length > 1) tips.push(t.top(esc(cats[0][0]), Math.round(cats[0][1] / out * 100)));
+    const day = asOf().slice(8), prev = inMonth(data.spending, shift(month, -1)), cmp = sum(month === asOf().slice(0, 7) ? prev.filter(e => e.date.slice(8) <= day) : prev);
+    if (prev.length) { const d = r2(out - cmp), s = month === asOf().slice(0, 7) ? t.sameTime : t.prevMonth; tips.push(d ? (d > 0 ? t.more : t.less)(money(Math.abs(d)), s) : t.same(s)); }
+    const big = list.reduce((a, e) => e.amount > a.amount ? e : a);
+    if (list.length > 1) tips.push(t.big(esc(big.place || big.category), money(big.amount)));
+    const freq = [...places].sort((a, b) => b[2].length - a[2].length)[0];
+    if (freq && freq[2].length > 2) tips.push(t.often(esc(freq[0]), freq[2].length, money(freq[1])));
+    const sm = list.filter(e => e.amount > 0 && e.amount <= 20);
+    if (sm.length > 1) tips.push(t.small(sm.length, money(sum(sm)), money(20)));
+  } else tips.push(t.emptyMonth);
+  const net = [-3,-2,-1].map(n => shift(now, n)).map(m => sum(inMonth(data.savings, m)) - (data.deduct ? sum(inMonth(data.spending, m)) : 0));
+  const pace = net.reduce((a, b) => a + b, 0) / 3, need = data.goal.amount - have();
+  if (month === now && firstDated() && firstDated() < shift(now, -3) && data.goal.amount && need > 0 && pace > 0 && need / pace <= 60) tips.push(t.pace(Math.ceil(need / pace), esc(data.goal.name || t.theGoal)));
+  $('tips').innerHTML = tips.map(x => `<li>${x}</li>`).join('');
+  $('cats').innerHTML = cats.length ? cats.map(([c, n, l]) => `<details class="cat"><summary><span>${esc(c)}</span><b>${money(n)}</b><span class="track"><i style="width:${n / cats[0][1] * 100}%"></i></span></summary><ul>${newest(l).map(line).join('')}</ul></details>`).join('') : `<p class="soft">${t.emptyMonth}</p>`;
+  $('placeBox').hidden = !places.length;
+  $('places').innerHTML = places.slice(0, 6).map(([p, n, l]) => `<li class="row"><span class="t">${esc(p)}<small>${t.times(l.length)}</small></span><b>${money(n)}</b></li>`).join('');
+};
+
+const drawLog = () => {
+  $('filter').innerHTML = [['all', t.all], ['in', t.ins], ['out', t.outs]].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join('');
+  const all = newest([...(filter !== 'out' ? data.savings : []), ...(filter !== 'in' ? data.spending : [])]), g = {};
+  all.forEach(e => { const k = e.date ? e.date.slice(0, 7) : ''; (g[k] = g[k] || []).push(e); });
+  $('list').innerHTML = all.length ? Object.keys(g).sort().reverse().map(k => `<h3>${esc(k ? mName(k, {month:'long', year:'numeric'}) : t.noDate)}</h3><ul>${g[k].map(e => line(e)).join('')}</ul>`).join('') : `<p class="soft" style="padding-top:20px">${t.empty}</p>`;
+};
+
+const render = () => {
+  texts();
+  if (!data) return;
+  ['gate', 'wait'].forEach(i => { $(i).hidden = true; });
+  ['hero', 'app', 'nav'].forEach(i => { $(i).hidden = false; });
+  $('hero').hidden = view !== 'home'; $('demo').hidden = live;
+  ['home', 'stats', 'log'].forEach(v => { $('v-' + v).hidden = v !== view; });
+  document.querySelectorAll('nav [data-v]').forEach(b => { b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  ({home:drawHome, stats:drawStats, log:drawLog})[view]();
+};
+
+const askPin = msg => { ['hero', 'app', 'nav', 'wait'].forEach(i => { $(i).hidden = true; }); $('gate').hidden = false; $('pinErr').textContent = msg; texts(); };
+const start = async () => {
+  $('gate').hidden = true; $('wait').hidden = false; texts();
+  const r = await call();
+  if (!r.error) { store.set('money-pin', live ? pin : null); data = r; render(); }
+  else { if (r.error === 'pin') { pin = ''; store.set('money-pin', null); } askPin(t['e_' + r.error] || t.e_net); }
+};
+$('gate').addEventListener('submit', e => { e.preventDefault(); pin = $('pin').value.trim(); $('pin').value = ''; start(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { view = b.dataset.v; render(); window.scrollTo(0, 0); }
+  if (b.dataset.m) { month = b.dataset.m; render(); }
+  if (b.dataset.f) { filter = b.dataset.f; render(); }
+});
+let seen = Date.now();
+document.addEventListener('visibilitychange', async () => { // fresh numbers when the app is opened again
+  if (document.hidden || !live || !data || Date.now() - seen < 300000) return;
+  const r = await call(); seen = Date.now();
+  if (!r.error) { data = r; render(); } else if (r.error === 'pin') { pin = ''; store.set('money-pin', null); data = null; askPin(''); }
+});
+texts();
+if (!live || pin) start(); else askPin('');
+}
+</script>
+</body>
+</html>
